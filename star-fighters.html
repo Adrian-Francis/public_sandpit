@@ -13,7 +13,7 @@
     background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
   .panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;display:none;
     background:rgba(3,7,16,.9);border:2px solid #4fd1ff;border-radius:6px;padding:26px 30px;
-    width:min(500px,92vw);text-align:center;
+    width:min(500px,92vw);max-height:94vh;overflow-y:auto;text-align:center;
     box-shadow:0 0 26px rgba(79,209,255,.45),inset 0 0 26px rgba(79,209,255,.12)}
   .panel.show{display:block}
   h1{margin:0 0 2px;font-size:clamp(26px,5vw,38px);letter-spacing:.2em;color:#fff;
@@ -37,8 +37,8 @@
   .code{font-size:clamp(40px,9vw,60px);font-weight:900;letter-spacing:.3em;color:#fff;margin:2px 0 6px;
     text-shadow:0 0 12px #4fd1ff;padding-left:.3em}
   .link{font-size:11px;color:#7fa7c0;word-break:break-all;background:#000;border:1px dashed #2c5a73;padding:8px;border-radius:4px;margin-top:6px}
-  .slots{margin:18px 0 6px;text-align:left}
-  .slot{display:flex;align-items:center;gap:12px;padding:9px 12px;margin-bottom:6px;border:1.5px solid #1d3a4b;border-radius:4px;background:#050b14}
+  .slots{margin:18px 0 6px;text-align:left;max-height:40vh;overflow-y:auto}
+  .slot{display:flex;align-items:center;gap:12px;padding:6px 12px;margin-bottom:4px;border:1.5px solid #1d3a4b;border-radius:4px;background:#050b14}
   .slot i{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 10px currentColor;background:currentColor}
   .slot span{flex:1;font-size:15px;letter-spacing:.08em}
   .slot small{color:#7fa7c0;font-size:11px;letter-spacing:.15em}
@@ -46,11 +46,14 @@
   .chk{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:#a9d3e6;cursor:pointer;text-align:left}
   .chk input{width:18px;height:18px;accent-color:#4fd1ff}
   .wait{margin-top:14px;font-size:13px;color:#7fa7c0;letter-spacing:.1em}
-  #hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:none;gap:10px;z-index:5;pointer-events:none}
-  .tile{min-width:128px;padding:6px 12px;border:1.5px solid currentColor;border-radius:4px;background:rgba(0,0,0,.6);
+  #hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:none;gap:6px;z-index:5;pointer-events:none;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 240px)}
+  #speed{position:fixed;right:10px;top:8px;z-index:5;font-size:11px;letter-spacing:.14em;color:#7fa7c0;pointer-events:none;text-align:right;text-transform:uppercase}
+  select{font:inherit;font-size:14px;background:#000;color:#fff;border:1.5px solid #2c5a73;border-radius:4px;padding:6px 8px;width:100%}
+  select:focus{outline:none;border-color:#4fd1ff}
+  .tile{min-width:100px;padding:4px 8px;border:1.5px solid currentColor;border-radius:4px;background:rgba(0,0,0,.6);
     text-align:center;box-shadow:0 0 12px -2px currentColor}
-  .tile .n{font-size:11px;letter-spacing:.14em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
-  .tile .s{font-size:24px;font-weight:900;line-height:1.1;color:#fff}
+  .tile .n{font-size:11px;letter-spacing:.14em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100px}
+  .tile .s{font-size:20px;font-weight:900;line-height:1.1;color:#fff}
   .tile .s small{font-size:12px;color:#7fa7c0;font-weight:400}
   .tile .d{font-size:10px;color:#7fa7c0;letter-spacing:.1em}
   .tile.me{box-shadow:0 0 18px 1px currentColor,inset 0 0 12px -4px currentColor}
@@ -69,6 +72,7 @@
 <div class="scan"></div>
 
 <div id="hud"></div>
+<div id="speed"></div>
 <div id="corner"><span id="roomTag"></span><br><button class="ghost" id="exitBtn">Exit</button></div>
 <div id="help">&larr; &rarr; rotate &nbsp;&middot;&nbsp; &uarr; thrust &nbsp;&middot;&nbsp; &darr; brake &nbsp;&middot;&nbsp; space fire &nbsp;&middot;&nbsp; M mute</div>
 <div id="toast"></div>
@@ -76,7 +80,7 @@
 <!-- MENU -->
 <div id="menu" class="panel show">
   <h1>STAR FIGHTERS</h1>
-  <div class="sub">UTB &middot; 3-player dogfight</div>
+  <div class="sub">UTB &middot; up to 15-player dogfight</div>
   <label for="name">Your callsign</label>
   <input id="name" type="text" maxlength="12" placeholder="PILOT" autocomplete="off" spellcheck="false">
   <button id="hostBtn">Host a game</button>
@@ -96,7 +100,7 @@
   <div class="link" id="inviteLink"></div>
   <button class="ghost" id="copyBtn" style="margin-top:8px">Copy invite link</button>
   <div class="slots" id="slots"></div>
-  <label class="chk" id="botsRow"><input type="checkbox" id="botsChk" checked> Fill empty seats with bots</label>
+  <div id="botsRow"><label for="botsSel">Fill with bots up to</label><select id="botsSel"><option value="0">No bots</option><option value="4" selected>4 pilots</option><option value="6">6 pilots</option><option value="8">8 pilots</option><option value="10">10 pilots</option><option value="15">15 pilots</option></select></div>
   <button id="startBtn">Start game</button>
   <div class="wait" id="waitTxt"></div>
   <button class="ghost" id="leaveBtn">Leave</button>
@@ -126,11 +130,16 @@
 /*SIM_START*/
 /* =====================================================================
    GAME SIMULATION  (runs only on the HOST's computer)
-   World is 1200 x 700 and wraps around at every edge, like Asteroids.
+   World is 1600 x 900 and wraps around at every edge, like Asteroids.
    ===================================================================== */
-const W = 1200, H = 700;
+const W = 1600, H = 900;
 const WIN_SCORE = 10;          // first to this many kills wins
 const STEP = 1 / 60;
+const MAX_PLAYERS = 15;        // hard cap on pilots in one room
+/* Pacing: the game starts in slow motion, holds it, then speeds up gradually to normal. */
+const START_SPEED = 0.6;       // 60% of normal speed at launch
+const SLOW_SECS = 120;         // hold the slow speed for this long (2 minutes)
+const RAMP_SECS = 180;         // then ease up to full speed over this long (3 minutes)
 const ROCK_R = [14, 26, 44];   // radius by size (0 small, 1 medium, 2 large)
 const SHIP_R = 14;
 const TURN = 3.8, THRUST = 290, MAXV = 360, BULLET_V = 640, BULLET_LIFE = 1.1, FIRE_CD = 0.2, MAX_BULLETS = 6;
@@ -147,7 +156,7 @@ const Sim = (function () {
       score: 0, deaths: 0, thr: 0, inp: { l: 0, r: 0, u: 0, d: 0, f: 0 }, aimErr: 0, aimT: 0 };
   }
   function create() {
-    const sim = { phase: 'lobby', tm: 0, nid: 1, ships: [newShip(0), newShip(1), newShip(2)], bullets: [], rocks: [], ev: [], winner: -1, spawnT: 0 };
+    const sim = { phase: 'lobby', tm: 0, nid: 1, ships: Array.from({ length: MAX_PLAYERS }, (_, i) => newShip(i)), bullets: [], rocks: [], ev: [], winner: -1, spawnT: 0, clock: 0, f: 1, rockMin: 6, winScore: WIN_SCORE };
     for (let i = 0; i < 6; i++) spawnEdgeRock(sim, true);
     return sim;
   }
@@ -164,21 +173,27 @@ const Sim = (function () {
     const ang = rnd(0, 6.28), sp = rnd(25, 80);
     spawnRock(sim, size, x, y, Math.cos(ang) * sp, Math.sin(ang) * sp);
   }
-  const START_POS = [[W * 0.15, H * 0.5, 0], [W * 0.85, H * 0.3, Math.PI], [W * 0.5, H * 0.88, -Math.PI / 2]];
-
-  /** cfg: array of 3 {used, bot} */
+  /** cfg: array of MAX_PLAYERS {used, bot}. Pilots start evenly spaced on a ring, facing the centre. */
   function start(sim, cfg) {
-    sim.phase = 'play'; sim.winner = -1; sim.tm = 0; sim.bullets = []; sim.rocks = []; sim.ev = [];
-    for (let i = 0; i < 6; i++) spawnEdgeRock(sim, true);
-    sim.ships.forEach((s, i) => {
-      s.used = !!cfg[i].used; s.bot = !!cfg[i].bot; s.score = 0; s.deaths = 0; s.respawn = 0; s.cd = 0; s.thr = 0;
-      s.vx = s.vy = 0;
-      [s.x, s.y, s.a] = START_POS[i];
+    sim.phase = 'play'; sim.winner = -1; sim.tm = 0; sim.clock = 0; sim.f = START_SPEED;
+    sim.bullets = []; sim.rocks = []; sim.ev = [];
+    const used = [];
+    sim.ships.forEach((s, i) => { s.used = !!cfg[i].used; s.bot = !!cfg[i].bot; if (s.used) used.push(i); });
+    sim.rockMin = Math.round(4 + used.length * 0.8);
+    sim.winScore = WIN_SCORE + Math.max(0, used.length - 3) * 2;   // bigger rooms need more kills to win
+    used.forEach((i, k) => {
+      const s = sim.ships[i], ang = (k / used.length) * Math.PI * 2 - Math.PI / 2;
+      s.x = W / 2 + Math.cos(ang) * W * 0.38; s.y = H / 2 + Math.sin(ang) * H * 0.36;
+      s.a = (((ang + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    });
+    sim.ships.forEach(s => {
+      s.score = 0; s.deaths = 0; s.respawn = 0; s.cd = 0; s.thr = 0; s.vx = s.vy = 0;
       s.alive = s.used; s.inv = 3;
     });
-    // clear rocks from start positions
+    for (let i = 0; i < sim.rockMin + 1; i++) spawnEdgeRock(sim, true);
     sim.rocks = sim.rocks.filter(r => !sim.ships.some(s => s.used && d2(r.x, r.y, s.x, s.y) < 150 * 150));
-    while (sim.rocks.length < 5) spawnEdgeRock(sim, true);
+    let guard = 0;
+    while (sim.rocks.length < sim.rockMin && guard++ < 200) spawnEdgeRock(sim, true);
   }
 
   function breakRock(sim, j) {
@@ -199,7 +214,7 @@ const Sim = (function () {
     sim.ev.push(['x', Math.round(s.x), Math.round(s.y), s.slot]);
     if (killer >= 0 && killer !== s.slot) {
       const k = sim.ships[killer]; k.score++;
-      if (k.score >= WIN_SCORE && sim.phase === 'play') { sim.phase = 'over'; sim.winner = killer; }
+      if (k.score >= sim.winScore && sim.phase === 'play') { sim.phase = 'over'; sim.winner = killer; }
     }
   }
 
@@ -248,8 +263,9 @@ const Sim = (function () {
     if (s.bot) s.inp = ai(sim, s, dt);
     if (!s.alive) { s.respawn -= dt; if (s.respawn <= 0) respawn(sim, s); return; }
     const i = s.inp;
-    if (i.l) s.a -= TURN * dt;
-    if (i.r) s.a += TURN * dt;
+    const tf = (0.75 + 0.25 * sim.f) / sim.f;   // keep steering responsive during slow-motion
+    if (i.l) s.a -= TURN * dt * tf;
+    if (i.r) s.a += TURN * dt * tf;
     s.thr = i.u ? 1 : 0;
     if (i.u) { s.vx += Math.cos(s.a) * THRUST * dt; s.vy += Math.sin(s.a) * THRUST * dt; }
     const damp = Math.pow(i.d ? 0.03 : 0.5, dt);
@@ -269,9 +285,17 @@ const Sim = (function () {
     }
   }
 
-  function step(sim, dt) {
-    sim.tm += dt;
+  function speedAt(t) {
+    if (t <= SLOW_SECS) return START_SPEED;
+    const u = Math.min(1, (t - SLOW_SECS) / RAMP_SECS), e = u * u * (3 - 2 * u);   // smooth ease
+    return START_SPEED + (1 - START_SPEED) * e;
+  }
+  function step(sim, rawDt) {
+    sim.tm += rawDt;
     const play = sim.phase === 'play';
+    if (play) sim.clock += rawDt;
+    sim.f = play ? speedAt(sim.clock) : 1;
+    const dt = rawDt * sim.f;      // everything in the world runs on this scaled clock
     if (play) for (const s of sim.ships) updateShip(sim, s, dt);
 
     for (let i = sim.bullets.length - 1; i >= 0; i--) {
@@ -301,14 +325,14 @@ const Sim = (function () {
       }
     }
     sim.spawnT -= dt;
-    if (sim.rocks.length < 5 && sim.spawnT <= 0) { sim.spawnT = 1.8; spawnEdgeRock(sim, false); }
+    if (sim.rocks.length < sim.rockMin && sim.spawnT <= 0) { sim.spawnT = 1.8; spawnEdgeRock(sim, false); }
   }
 
   const r1 = v => Math.round(v * 10) / 10;
   function snapshot(sim) {
     return {
-      p: sim.phase, w: sim.winner, tm: r1(sim.tm),
-      s: sim.ships.map(s => [s.used ? 1 : 0, r1(s.x), r1(s.y), Math.round(s.a * 100) / 100, s.alive ? 1 : 0, s.inv > 0 ? 1 : 0, s.thr, s.score, s.deaths, r1(Math.max(0, s.respawn)), s.bot ? 1 : 0]),
+      p: sim.phase, w: sim.winner, tm: r1(sim.tm), sp: Math.round(sim.f * 100) / 100, ws: sim.winScore,
+      s: sim.ships.map(s => !s.used ? [0] : [1, r1(s.x), r1(s.y), Math.round(s.a * 100) / 100, s.alive ? 1 : 0, s.inv > 0 ? 1 : 0, s.thr, s.score, s.deaths, r1(Math.max(0, s.respawn)), s.bot ? 1 : 0]),
       b: sim.bullets.map(b => [b.id, r1(b.x), r1(b.y), b.owner]),
       r: sim.rocks.map(r => [r.id, r1(r.x), r1(r.y), r.size, Math.round(r.rot * 100) / 100]),
       e: []
@@ -322,16 +346,17 @@ const Sim = (function () {
    CLIENT: networking, rendering, input
    ===================================================================== */
 const $ = s => document.querySelector(s);
-const COLOURS = ['#ff5a5f', '#4fd1ff', '#8dff6a'];
+const COLOURS = ['#ff5a5f', '#4fd1ff', '#8dff6a', '#ffd23f', '#ff3df0', '#ff9f43', '#a29bfe', '#00e5b0',
+                 '#ff8fb1', '#c6ff00', '#3d7bff', '#c58b4e', '#e0e0e0', '#b13dff', '#ff6e40'];
 const PREFIX = 'utb-starfighters-';
 const canvas = $('#c'), ctx = canvas.getContext('2d');
 
 let role = null;                 // 'host' | 'client' | null
 let sim = null, hostSnap = null; // host only
 let peer = null, hostConn = null;
-let slotInfo = [null, null, null];      // host only: {name, conn}
+let slotInfo = Array(MAX_PLAYERS).fill(null);      // host only: {name, conn}
 let mySlot = 0, roomCode = '';
-let dn = ['', '', ''], hum = [false, false, false], botsOn = true;   // display names / human flags (all clients)
+let dn = Array(MAX_PLAYERS).fill(''), hum = Array(MAX_PLAYERS).fill(false), botArr = Array(MAX_PLAYERS).fill(false), botTarget = 4;   // display names / human flags (all clients)
 let snapPrev = null, snapCur = null, curAt = 0, interval = 33;      // client interpolation
 let curScreen = 'menu';
 let practice = false, roomFull = false;
@@ -416,8 +441,8 @@ const makeCode = () => Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Mat
 const myName = () => cleanName($('#name').value) || 'PILOT';
 
 function initHostState(name) {
-  role = 'host'; mySlot = 0; sim = Sim.create(); slotInfo = [{ name, conn: null }, null, null];
-  hostSnap = Sim.snapshot(sim); botsOn = $('#botsChk').checked;
+  role = 'host'; mySlot = 0; sim = Sim.create(); slotInfo = Array(MAX_PLAYERS).fill(null); slotInfo[0] = { name, conn: null };
+  hostSnap = Sim.snapshot(sim); botTarget = +$('#botsSel').value;
   broadcastLobby();
 }
 function hostGame() {
@@ -445,10 +470,11 @@ function openRoom(attempt) {
 }
 function onGuest(conn) {
   conn.on('open', () => {
-    const slot = [1, 2].find(i => !slotInfo[i]);
+    const slot = Array.from({ length: MAX_PLAYERS - 1 }, (_, k) => k + 1).find(i => !slotInfo[i]);
     if (slot === undefined) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 400); return; }
     slotInfo[slot] = { name: 'Player ' + (slot + 1), conn }; conn._slot = slot;
     conn.send({ t: 'welcome', slot });
+    joinMidGame(slot);
     broadcastLobby();
   });
   conn.on('data', m => {
@@ -463,27 +489,39 @@ function dropGuest(conn) {
   const s = conn._slot; if (s == null) return;
   conn._slot = null; slotInfo[s] = null;
   const ship = sim.ships[s]; ship.inp = { l: 0, r: 0, u: 0, d: 0, f: 0 };
-  if (sim.phase !== 'lobby') { if (botsOn) ship.bot = true; else { ship.used = false; ship.alive = false; } }
+  if (sim.phase === 'play') { if (botTarget > 0) ship.bot = true; else { ship.used = false; ship.alive = false; } }
   broadcastLobby();
 }
+/** A pilot who joins while a game is running takes over their seat and spawns in a couple of moments. */
+function joinMidGame(slot) {
+  if (sim.phase !== 'play') return;
+  const s = sim.ships[slot];
+  s.used = true; s.bot = false; s.alive = false; s.respawn = 0.4; s.score = 0; s.deaths = 0; s.vx = s.vy = 0; s.inv = 0;
+  s.inp = { l: 0, r: 0, u: 0, d: 0, f: 0 };
+}
+function computeBots() {
+  let need = Math.max(0, botTarget - slotInfo.filter(Boolean).length);
+  return Array.from({ length: MAX_PLAYERS }, (_, i) => { if (!slotInfo[i] && need > 0) { need--; return true; } return false; });
+}
 function broadcastLobby() {
-  hum = [0, 1, 2].map(i => !!slotInfo[i]);
-  dn = [0, 1, 2].map(i => slotInfo[i] ? slotInfo[i].name : (botsOn ? 'BOT ' + (i + 1) : ''));
-  const m = { t: 'lobby', dn, hum, bots: botsOn };
-  for (let i = 1; i < 3; i++) if (slotInfo[i] && slotInfo[i].conn.open) slotInfo[i].conn.send(m);
+  hum = slotInfo.map(x => !!x);
+  botArr = (sim && sim.phase === 'play') ? sim.ships.map(s => !!(s.used && s.bot)) : computeBots();
+  dn = hum.map((h, i) => slotInfo[i] ? slotInfo[i].name : (botArr[i] ? 'BOT ' + (i + 1) : ''));
+  const m = { t: 'lobby', dn, hum, ba: botArr, bt: botTarget };
+  for (let i = 1; i < MAX_PLAYERS; i++) if (slotInfo[i] && slotInfo[i].conn.open) slotInfo[i].conn.send(m);
   renderLobby();
 }
-function buildCfg() { return [0, 1, 2].map(i => ({ used: hum[i] || botsOn, bot: !hum[i] && botsOn })); }
+function buildCfg() { botArr = computeBots(); return slotInfo.map((x, i) => ({ used: !!x || botArr[i], bot: !x && botArr[i] })); }
 function hostStart() {
   const cfg = buildCfg();
-  if (cfg.filter(c => c.used).length < 2) { toast('Need at least 2 pilots - tick "Fill empty seats with bots"'); return; }
+  if (cfg.filter(c => c.used).length < 2) { toast('Need at least 2 pilots - choose a "Fill with bots up to" number'); return; }
   Sim.start(sim, cfg); broadcastLobby();
   if (document.activeElement) document.activeElement.blur();
 }
 function startPractice() {
   audio(); practice = true; store.set('name', myName());
-  role = 'host'; mySlot = 0; sim = Sim.create(); slotInfo = [{ name: myName(), conn: null }, null, null];
-  botsOn = true; broadcastLobby(); hostStart();
+  role = 'host'; mySlot = 0; sim = Sim.create(); slotInfo = Array(MAX_PLAYERS).fill(null); slotInfo[0] = { name: myName(), conn: null };
+  botTarget = 6; broadcastLobby(); hostStart();
 }
 
 /* ---------------- Networking: CLIENT ---------------- */
@@ -515,10 +553,11 @@ function joinGame() {
   });
 }
 function onHostData(m) {
+  if (typeof m === 'string') { try { m = JSON.parse(m); } catch (e) { return; } }   // snapshots arrive pre-serialised
   if (!m) return;
   if (m.t === 'welcome') { mySlot = m.slot; hostConn.send({ t: 'hello', name: myName() }); sendInput(); }
   else if (m.t === 'full') { roomFull = true; toast('That room is full', 4000); setTimeout(() => location.href = location.pathname, 1500); }
-  else if (m.t === 'lobby') { dn = m.dn; hum = m.hum; botsOn = m.bots; renderLobby(); }
+  else if (m.t === 'lobby') { dn = m.dn; hum = m.hum; botArr = m.ba; botTarget = m.bt; renderLobby(); }
   else if (m.t === 's') {
     const now = performance.now();
     snapPrev = snapCur || m; snapCur = m;
@@ -527,11 +566,12 @@ function onHostData(m) {
   }
 }
 
-/* host -> clients snapshots at 30 Hz */
+/* host -> clients snapshots at 30 Hz (20 Hz once more than 6 humans are connected, to spare the host's upload) */
 let netEv = [];
 function netSend() {
   const snap = Sim.snapshot(sim); snap.t = 's'; snap.e = netEv; netEv = [];
-  for (let i = 1; i < 3; i++) if (slotInfo[i] && slotInfo[i].conn.open) slotInfo[i].conn.send(snap);
+  const str = JSON.stringify(snap);   // serialise once, send the same string to every guest
+  for (let i = 1; i < MAX_PLAYERS; i++) if (slotInfo[i] && slotInfo[i].conn.open) slotInfo[i].conn.send(str);
 }
 
 /* ---------------- UI ---------------- */
@@ -548,25 +588,35 @@ function renderLobby() {
   $('#lobbyCode').textContent = roomCode || '----';
   $('#inviteLink').textContent = inviteUrl();
   const box = $('#slots'); box.innerHTML = '';
-  for (let i = 0; i < 3; i++) {
-    const d = document.createElement('div'); d.className = 'slot' + (!hum[i] && !botsOn ? ' empty' : '');
+  let open = 0, filled = 0;
+  for (let i = 0; i < MAX_PLAYERS; i++) {
+    if (!hum[i] && !botArr[i]) { open++; continue; }
+    filled++;
+    const d = document.createElement('div'); d.className = 'slot';
     d.innerHTML = '<i></i><span></span><small></small>'; d.querySelector('i').style.color = COLOURS[i];
-    d.querySelector('span').textContent = hum[i] ? dn[i] : (botsOn ? 'BOT (auto-pilot)' : 'Waiting for pilot...');
+    d.querySelector('span').textContent = hum[i] ? dn[i] : 'BOT (auto-pilot)';
     d.querySelector('small').textContent = i === mySlot ? 'YOU' : (i === 0 ? 'HOST' : '');
     box.appendChild(d);
   }
+  if (open) {
+    const d = document.createElement('div'); d.className = 'slot empty';
+    d.innerHTML = '<i></i><span></span><small></small>'; d.querySelector('i').style.color = '#456';
+    d.querySelector('span').textContent = open + ' open seat' + (open > 1 ? 's' : '');
+    d.querySelector('small').textContent = 'MAX ' + MAX_PLAYERS;
+    box.appendChild(d);
+  }
   const host = role === 'host';
-  $('#botsRow').style.display = host ? 'flex' : 'none';
-  $('#botsChk').checked = botsOn;
+  $('#botsRow').style.display = host ? 'block' : 'none';
+  $('#botsSel').value = String(botTarget);
   $('#startBtn').style.display = host ? 'block' : 'none';
-  $('#waitTxt').textContent = host ? 'Share the invite link, then start when everyone is in.' : 'Waiting for the host to start the game...';
+  $('#waitTxt').textContent = host ? 'Share the invite link, then start when everyone is in. ' + filled + ' of ' + MAX_PLAYERS + ' seats filled.' : 'Waiting for the host to start the game...';
 }
 function renderOver(v) {
   const w = v.w;
   $('#winner').textContent = (dn[w] || 'PILOT').toUpperCase() + ' WINS';
   $('#winner').style.color = COLOURS[w] || '#fff';
   const box = $('#finalSlots'); box.innerHTML = '';
-  [0, 1, 2].filter(i => v.s[i][0]).sort((a, b) => v.s[b][7] - v.s[a][7]).forEach(i => {
+  v.s.map((_, i) => i).filter(i => v.s[i][0]).sort((a, b) => v.s[b][7] - v.s[a][7] || v.s[a][8] - v.s[b][8]).forEach(i => {
     const d = document.createElement('div'); d.className = 'slot';
     d.innerHTML = '<i></i><span></span><small></small>'; d.querySelector('i').style.color = COLOURS[i];
     d.querySelector('span').textContent = dn[i] || ('Pilot ' + (i + 1));
@@ -577,25 +627,38 @@ function renderOver(v) {
   $('#againBtn').style.display = host ? 'block' : 'none';
   $('#againWait').textContent = host ? '' : 'Waiting for the host to start a rematch...';
 }
-let hudKey = '';
+let hudKey = '', speedTxt = '', speedFlags = { up: false, full: false };
 function updateHud(v) {
-  const key = JSON.stringify([v.s.map(s => [s[0], s[7], s[8]]), dn, mySlot]);
+  const order = v.s.map((_, i) => i).filter(i => v.s[i][0]).sort((a, b) => v.s[b][7] - v.s[a][7] || v.s[a][8] - v.s[b][8] || a - b);
+  const show = order.slice(0, 5);
+  if (v.s[mySlot] && v.s[mySlot][0] && !show.includes(mySlot)) show.push(mySlot);   // you always see your own score
+  const key = JSON.stringify([show.map(i => [i, v.s[i][7], v.s[i][8], dn[i]]), mySlot, order.length, v.ws]);
   if (key === hudKey) return; hudKey = key;
   const hud = $('#hud'); hud.innerHTML = '';
-  v.s.forEach((s, i) => {
-    const t = document.createElement('div'); t.className = 'tile' + (i === mySlot ? ' me' : '') + (s[0] ? '' : ' off');
+  show.forEach(i => {
+    const s = v.s[i];
+    const t = document.createElement('div'); t.className = 'tile' + (i === mySlot ? ' me' : '');
     t.style.color = COLOURS[i];
-    t.innerHTML = '<div class="n"></div><div class="s">' + s[7] + '<small> / ' + WIN_SCORE + '</small></div><div class="d">deaths ' + s[8] + '</div>';
+    const rank = order.indexOf(i) + 1;
+    t.innerHTML = '<div class="n"></div><div class="s">' + s[7] + '<small> / ' + v.ws + '</small></div><div class="d"></div>';
     t.querySelector('.n').textContent = (i === mySlot ? '▸ ' : '') + (dn[i] || 'Pilot ' + (i + 1));
+    t.querySelector('.d').textContent = (order.length > 5 ? '#' + rank + ' · ' : '') + 'deaths ' + s[8];
     hud.appendChild(t);
   });
+}
+function updateSpeed(v) {
+  const txt = v.p === 'play' ? 'Speed ' + Math.round((v.sp || 1) * 100) + '%' : '';
+  if (txt !== speedTxt) { speedTxt = txt; $('#speed').textContent = txt; }
+  if (v.p !== 'play') return;
+  if (!speedFlags.up && v.sp > START_SPEED + 0.02) { speedFlags.up = true; toast('Speeding up...', 2500); }
+  if (!speedFlags.full && v.sp >= 0.995) { speedFlags.full = true; toast('Full speed!', 2500); }
 }
 
 /* ---------------- View (interpolated for clients) ---------------- */
 const lw = (a, b, t, size) => (Math.abs(b - a) > size / 2 ? b : a + (b - a) * t);
 function la(a, b, t) { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * t; }
 function interp(p, c, a) {
-  const out = { p: c.p, w: c.w, tm: c.tm, e: [], s: [], b: [], r: [] };
+  const out = { p: c.p, w: c.w, tm: c.tm, sp: c.sp, ws: c.ws, e: [], s: [], b: [], r: [] };
   for (let i = 0; i < c.s.length; i++) {
     const sp = p.s[i], sc = c.s[i];
     if (!(sp && sp[0] && sc[0] && sp[4] && sc[4])) { out.s.push(sc); continue; }
@@ -669,7 +732,7 @@ function frame(now) {
       Sim.step(sim, STEP); acc -= STEP;
       if (sim.ev.length) { const ev = sim.ev; sim.ev = []; ev.forEach(handleEvent); if (!practice) netEv.push(...ev); }
       netAcc += STEP;
-      if (netAcc >= 1 / 30) { netAcc = 0; if (!practice) netSend(); }
+      if (netAcc >= (slotInfo.filter(Boolean).length > 6 ? 1 / 20 : 1 / 30)) { netAcc = 0; if (!practice) netSend(); }
     }
     hostSnap = Sim.snapshot(sim);
   }
@@ -687,9 +750,13 @@ function frame(now) {
     if (want === 'lobby') renderLobby();
     if (want === 'over') renderOver(v);
     if (want === 'game' && document.activeElement) document.activeElement.blur();
+    if (want === 'game') {
+      const sp = v.sp || START_SPEED; speedFlags = { up: sp > START_SPEED + 0.02, full: sp >= 0.995 };
+      if (!speedFlags.up) toast('Warm-up pace - the action speeds up after ' + Math.round(SLOW_SECS / 60) + ' minutes', 3500);
+    }
     hudKey = '';
   }
-  if (v && curScreen !== 'menu' && curScreen !== 'lobby') updateHud(v);
+  if (v && curScreen !== 'menu' && curScreen !== 'lobby') { updateHud(v); updateSpeed(v); }
 
   /* particles / comets */
   parts = parts.filter(p => (p.life -= dt) > 0);
@@ -724,7 +791,8 @@ function frame(now) {
   if (v) {
     for (const r of v.r) wrapped(r[1], r[2], ROCK_R[r[3]] + 4, () => drawRock(r));
     for (const b of v.b) wrapped(b[1], b[2], 8, () => {
-      ctx.beginPath(); ctx.arc(b[1], b[2], 3, 0, 6.283); ctx.fillStyle = '#fff'; ctx.shadowColor = COLOURS[b[3]]; ctx.shadowBlur = 14; ctx.fill();
+      ctx.beginPath(); ctx.arc(b[1], b[2], 3, 0, 6.283); const many = v.b.length > 40;   // drop the glow when the sky is full, to keep frame rate up
+      ctx.fillStyle = many ? COLOURS[b[3]] : '#fff'; ctx.shadowColor = COLOURS[b[3]]; ctx.shadowBlur = many ? 0 : 14; ctx.fill();
     });
     if (v.p !== 'lobby') {
       v.s.forEach((s, i) => {
@@ -760,9 +828,9 @@ $('#hostBtn').onclick = hostGame;
 $('#joinBtn').onclick = joinGame;
 $('#practiceBtn').onclick = startPractice;
 $('#code').addEventListener('keydown', e => { if (e.key === 'Enter') joinGame(); });
-$('#botsChk').onchange = e => { if (role === 'host') { botsOn = e.target.checked; broadcastLobby(); } };
+$('#botsSel').onchange = e => { if (role === 'host') { botTarget = +e.target.value; broadcastLobby(); } };
 $('#startBtn').onclick = hostStart;
-$('#againBtn').onclick = () => { if (role === 'host') { Sim.start(sim, buildCfg()); } };
+$('#againBtn').onclick = () => { if (role === 'host') { Sim.start(sim, buildCfg()); broadcastLobby(); } };
 $('#copyBtn').onclick = () => {
   const url = inviteUrl();
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('Invite link copied'), () => toast('Copy it from the box above'));
